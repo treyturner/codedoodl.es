@@ -1,5 +1,20 @@
 # Dependency maintenance and audit policy
 
+## Candidate runtime refresh
+
+The build and production dependency stages retain the pinned Debian builder.
+The final image uses the official Alpine variant of the same Node 24.21.0
+release. This removes Debian packages with unresolved high findings and
+expired exceptions from the runtime. The current production graph is pure JS.
+Recheck native modules for musl compatibility if introducing native code.
+
+CI refreshes the runtime packages on each build and scans the actual final
+image, including its Alpine package database. No Debian exception applies to
+Alpine. The process still runs directly as UID 1000 without npm or Yarn.
+For a fresh local build use `docker buildx build --load --no-cache-filter base,runtime -t codedoodles:local .`.
+
+## Historical Debian baseline
+
 Stage 6 was audited on 2026-09-27. Run fresh audits before each release; these
 results are a dated observation, not a permanent security guarantee.
 

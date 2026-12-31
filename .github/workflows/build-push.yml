@@ -56,18 +56,16 @@ jobs:
         run: bash tests/publish/check-credentials.sh
 
       - name: Build image
-        uses: docker/build-push-action@eb6512707bea5740b2608f2a43ece7bc543cb75b  # v7.0.0
+        id: candidate
+        uses: treyturner/gha/actions/container-load@2aa5e1b499c23c066be505d4cd834d21d51a6a56
         with:
-          context: .
           # apt repository changes do not invalidate Docker's RUN cache.
-          no-cache-filters: base
+          no-cache-filters: base,runtime
           cache-from: |
             type=gha,scope=${{ github.ref_name }}
             type=gha,scope=master
           cache-to: type=gha,mode=max,scope=${{ github.ref_name }}
           tags: codedoodles:candidate-${{ github.sha }}
-          load: true
-          push: false
 
       - name: Check container runtime defaults and ports
         run: bash scripts/test-container.sh codedoodles:candidate-${{ github.sha }}
@@ -92,6 +90,7 @@ jobs:
           (github.event_name == 'workflow_dispatch' && inputs.publish)
         uses: ./.github/actions/publish
         with:
+          imageid: ${{ steps.candidate.outputs.imageid }}
           candidate-ref: codedoodles:candidate-${{ github.sha }}
           refs: |
             ghcr.io/${{ github.repository_owner }}/codedoodles:candidate-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
